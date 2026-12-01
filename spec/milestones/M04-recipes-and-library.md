@@ -13,6 +13,7 @@ Recipes exist as canonical records. The import endpoint (which the extension wil
 - Rate limit rule `import`; 600 KB body limit on import.
 - Web: `/library` (To make tab: grid of `RecipeCard`s with image, title, domain, saved date, remove button; "Needs details" badge on BOOKMARK_ONLY), `/recipes/new` (manual form with dynamic ingredient and step lists), `/recipes/[id]` (detail page: image, title, source link opening in new tab with `rel="noopener noreferrer"`, times, yield, cuisines, ingredients, steps, savers count, **Save** button if not saved, disabled **Mark as made** button labelled "Coming soon" — wired in M06), `/recipes/[id]/edit`.
 - Profile page `/u/[username]` gets a **To make** tab.
+- UI (`09-ui-ux.md`): copy `badge.tsx`, `tabs.tsx`, `ListRow.tsx`, `EmptyState.tsx` from `spec/ui/`; `RecipeCard` per §5 (grid kept, flat card); `web/src/lib/keyboard.ts` with `j`/`k` focus movement on the To make grid (§8).
 - A dev-only page `/dev/import` (rendered only when `NODE_ENV !== "production"`) with a textarea to paste JSON-LD + URL and call import — used by E2E before the extension exists.
 
 ## Out of scope
@@ -30,7 +31,7 @@ backend/src/test/java/com/recipi/recipe/{JsonLdRecipeParserTest,UrlNormalizerTes
 backend/src/test/java/com/recipi/library/LibraryIT.java
 web/src/app/(app)/library/page.tsx, recipes/new/page.tsx, recipes/[id]/page.tsx, recipes/[id]/edit/page.tsx, dev/import/page.tsx
 web/src/features/library/*, web/src/features/recipes/*
-web/src/components/{RecipeCard,RecipeForm,EmptyState}.tsx
+web/src/components/{RecipeCard,RecipeForm,EmptyState,ListRow}.tsx  web/src/components/ui/{badge,tabs}.tsx  web/src/lib/keyboard.ts (+ test)
 e2e/fixtures/jsonld/*.json
 e2e/tests/library.spec.ts
 ```

@@ -130,7 +130,7 @@ Total payload is capped at 600 KB by the background before sending (drop trailin
 
 | State | Content |
 |---|---|
-| `loading` | Spinner, "Saving…" |
+| `loading` | "Saving…" (static text, no spinner — `09-ui-ux.md` §7) |
 | `needsConnect` | Logo, one line of copy, **Connect your Recipi account** button |
 | `saved` | Recipe image (if any), title, source domain, "Saved to To make ✓", link **Open in Recipi** (`${WEB}/recipes/{id}`), and if `importStatus == BOOKMARK_ONLY`: "We couldn't read this recipe's details — **Add details**" (`${WEB}/recipes/{id}/edit`) |
 | `already` | Same card, "Already in your To make list" (or "You've made this — 8.7" when status MADE) |
@@ -138,13 +138,13 @@ Total payload is capped at 600 KB by the background before sending (drop trailin
 | `error` | Message + **Try again** |
 | footer (all connected states) | "Signed in as @alex · Disconnect" and the current shortcut (from `chrome.commands.getAll()`), with "Change" linking to the shortcuts page (`chrome://extensions/shortcuts`; in Dia the same page is reachable from its extensions menu — show the text, since extensions can't open `chrome://` URLs in every browser) |
 
-Popup size 360 × auto (max 520 px). Plain TypeScript + DOM, no framework. Styles in `popup.css`, system font stack.
+Popup size 360 × auto (max 520 px). Plain TypeScript + DOM, no framework. Styles in `popup.css`: the colour tokens, type sizes and radius from `09-ui-ux.md`, light and dark via `prefers-color-scheme`, no bundled web fonts (`09-ui-ux.md` §9). **Connect your Recipi account** is the only yellow (primary) button.
 
 **Disconnect** clears `auth` and calls `DELETE /api/extension-tokens/{id}` (best effort; the id is stored with auth).
 
 ## In-page toast
 
-`showToast(result)` is injected with `chrome.scripting.executeScript({ func: showToast, args: [result] })`. It creates `<div id="recipi-toast-host">` with a closed Shadow DOM (so page CSS can't affect it), fixed bottom-right, 280 px wide, `z-index: 2147483647`, auto-dismiss after 3 s, click to dismiss, replaces an existing toast. Text only from the result (escaped via `textContent`; never `innerHTML`).
+`showToast(result)` is injected with `chrome.scripting.executeScript({ func: showToast, args: [result] })`. It creates `<div id="recipi-toast-host">` with a closed Shadow DOM (so page CSS can't affect it), fixed bottom-right, 280 px wide, styled as a popover surface (`09-ui-ux.md` §9; colours inlined in the shadow root since page CSS variables don't reach it), `z-index: 2147483647`, auto-dismiss after 3 s, click to dismiss, replaces an existing toast. Text only from the result (escaped via `textContent`; never `innerHTML`).
 
 ## Shortcut notes
 

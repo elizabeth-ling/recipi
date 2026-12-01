@@ -8,6 +8,7 @@ A runnable, tested, CI-checked monorepo with three apps that do almost nothing: 
 - Docker Compose with Postgres (`pgvector/pgvector:pg16`), Redis, MinIO, and a one-shot `minio-init` that creates bucket `recipi-media`, sets public-read on `media/*`, and sets bucket CORS allowing `PUT` from `http://localhost:3000`.
 - Backend: Spring Boot app with `GET /api/health`, Flyway enabled (no migrations yet), actuator on port 8081, Spotless, Testcontainers base class.
 - Web: Next.js + Tailwind + React Query + Vitest; home page displays API health.
+- Web UI foundation (`09-ui-ux.md`): `shadcn init` (`components.json` per `spec/ui/README.md`), then copy `spec/ui/globals.css`, `fonts.ts`, `motion.ts`, `utils.ts`, and the `layout.tsx` / `providers.tsx` parts (font variables on `<html>`, `MotionConfig`, `TooltipProvider`, `Toaster`). Install `motion`, `lucide-react`, `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `sonner`, `tw-animate-css`. Add the `bg-accent` hover ban to `eslint.config.mjs` (`09-ui-ux.md` §5). The health page uses the tokens (body text, `text-display` title). Verify Inter's `cv11`/`ss01` render (ADR 0001 item 11).
 - Extension: esbuild build producing `dist/` with manifest, a background worker that does nothing but register, and a popup that shows "Recipi" and the version.
 - E2E: Playwright config and one smoke test.
 - CI: GitHub Actions running all of the above.
@@ -29,7 +30,8 @@ backend/src/main/resources/db/migration/.gitkeep
 backend/src/test/java/com/recipi/support/IntegrationTest.java
 backend/src/test/java/com/recipi/common/HealthControllerIT.java
 web/package.json  web/next.config.ts  web/tsconfig.json  web/vitest.config.ts  web/eslint.config.mjs  web/.prettierrc
-web/src/app/layout.tsx  web/src/app/page.tsx  web/src/app/globals.css  web/src/app/providers.tsx
+web/src/app/layout.tsx  web/src/app/page.tsx  web/src/app/globals.css  web/src/app/providers.tsx  web/components.json
+web/src/lib/{fonts,motion,utils}.ts  web/src/components/ui/{sonner,tooltip}.tsx
 web/src/lib/api/client.ts  web/src/lib/api/health.ts
 web/src/lib/api/client.test.ts
 extension/package.json  extension/tsconfig.json  extension/build.mjs  extension/manifest.template.json

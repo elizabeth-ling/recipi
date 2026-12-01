@@ -19,6 +19,7 @@ Mutual followers can open a 1:1 conversation and exchange text messages in real 
   - `/messages/[conversationId]`: message list (newest at bottom, load older on scroll-up with `before`), composer (Enter sends, Shift+Enter newline, 4000 limit), optimistic message with `clientMessageId` shown as "Sending…" until ack; failed acks show "Not sent — Retry".
   - Profile **Message** button enabled when `canMessage` → `POST /api/conversations` → navigate.
   - Composer disabled with explanation when `canSend` is false (no longer mutual).
+  - UI per `09-ui-ux.md` §5 "Messages": inbox rows are `ListRow`s with `j`/`k` ("bold" = `font-medium`), flat bubbles, status captions, new messages enter with `fadeRise` (no stagger).
 
 ## Out of scope
 Typing indicators, read receipts, recipe cards, unread counts (M11). Group chats. Message edit/delete.

@@ -10,7 +10,7 @@ The home page shows a ranked feed of COOKED and SAVED posts from people you foll
 - `GET /api/feed` per contract.
 - Metrics `recipi.feed.build`, `recipi.feed.candidates`, `recipi.feed.snapshot.expired`.
 - A datasource-proxy (or Hibernate statistics) assertion that building + hydrating one page runs ≤ 10 SQL statements.
-- Web: `/` becomes the feed — infinite scroll with `useInfiniteQuery` and an `IntersectionObserver` sentinel, pull-to-refresh button "New posts" that refetches page 1, empty state for a user who follows nobody and sees no popular posts ("Follow people to fill your feed" + search box). In development, a small "why?" chip on each card shows the debug breakdown when present.
+- Web: `/` becomes the feed — infinite scroll with `useInfiniteQuery` and an `IntersectionObserver` sentinel, pull-to-refresh button "New posts" that refetches page 1, empty state for a user who follows nobody and sees no popular posts ("Follow people to fill your feed" + search box). In development, a small "why?" chip on each card shows the debug breakdown when present. UI per `09-ui-ux.md`: divided list in the 640px column, page-1 stagger only, `j`/`k` between posts, **New posts** as a floating secondary pill (the only non-layer shadow), `EmptyState` for the empty feed, debug chip as an outline `Badge`, no spinner (static "Loading…" caption at the sentinel).
 
 ## Out of scope
 Likes/comments UI (M09), embeddings (v2), real-time feed updates.

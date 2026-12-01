@@ -12,8 +12,9 @@ Users find each other, follow and unfollow, and browse complete public profiles:
   - Profile `/u/[username]`: header (avatar, display name, @username, bio, counts linking to follower/following pages, **Follow / Following** toggle with optimistic update; **Message** button visible when `canMessage`, disabled with tooltip "Coming soon" until M10), tabs **Ranked** (default) · **To make** · **Posts**.
   - `PostCard` component (used here and in M08): author row, relative time, for COOKED: photo, recipe title link, score badge, caption; for SAVED: compact row "saved **Recipe title**" with recipe thumbnail. Like/comment buttons render disabled until M09.
   - `/u/[username]/followers` and `/following` with follow buttons.
-  - Nav search box: debounced (250 ms) user search with dropdown results.
+  - Nav search box (top of the sidebar): debounced (250 ms) user search with dropdown results (popover surface, `ListRow`s, matched prefix in `Highlight`); `/` focuses it, `Esc` closes then clears (`09-ui-ux.md` §8).
   - `/recipes/[id]` shows "Saved by N people" linking to a savers list (modal) using `/api/recipes/{id}/savers`.
+  - UI per `09-ui-ux.md` §5: profile header, `PostCard` (divided, not boxed), `FollowButton` (primary only in the profile header; secondary in lists), follower/following/savers lists as `ListRow`s with `j`/`k`, modals use `ui/dialog`.
 
 ## Out of scope
 Feed (M08), private accounts, blocking.

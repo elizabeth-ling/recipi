@@ -10,7 +10,7 @@ A user can sign up, log in, stay logged in across reloads, edit their display na
 - JWT filter, refresh-token rotation and reuse detection, CSRF header/origin check on refresh/logout, CORS.
 - Rate limiting infrastructure (`@RateLimited`, Redis fixed window) with rules `signup`, `login`, `login-account`, `refresh`, `default-write`.
 - Password policy incl. common-password list.
-- Web: `/signup`, `/login`, `AuthProvider` (in-memory access token, refresh on load, refresh-and-retry once on `401 TOKEN_EXPIRED`, logout), app shell with top nav (logo, Feed, Library, Messages placeholders, avatar menu with Profile/Settings/Log out), `/settings` (display name + bio form), `/u/[username]` (header only: name, @username, bio).
+- Web: `/signup`, `/login`, `AuthProvider` (in-memory access token, refresh on load, refresh-and-retry once on `401 TOKEN_EXPIRED`, logout), app shell with a 220px left sidebar per `09-ui-ux.md` §4 (wordmark, Feed, Library, Messages placeholders, avatar menu with Profile/Settings/Log out as a dropdown at the bottom; below 768px a top bar opening the same nav in a sheet; sliding active indicator), `/settings` (display name + bio form), `/u/[username]` (header only: name, @username, bio).
 - Route guard: authenticated routes redirect to `/login?next=<path>`.
 
 ## Out of scope
@@ -33,7 +33,8 @@ web/src/lib/auth/{AuthProvider.tsx,tokenStore.ts,useSession.ts,RequireAuth.tsx}
 web/src/lib/api/{client.ts (refresh+retry),types.ts,errors.ts}
 web/src/app/(auth)/login/page.tsx, (auth)/signup/page.tsx
 web/src/app/(app)/layout.tsx (shell + guard), (app)/settings/page.tsx, (app)/u/[username]/page.tsx
-web/src/components/{Button,TextField,AppShell,Avatar}.tsx
+web/src/components/{TextField,AppShell,Avatar}.tsx   (TextField = label + ui/input + error text)
+web/src/components/ui/{button,input,textarea,dropdown-menu,popover,dialog}.tsx   (from spec/ui/components/ui/)
 web/src/features/auth/*.test.tsx
 e2e/tests/auth.spec.ts
 ```

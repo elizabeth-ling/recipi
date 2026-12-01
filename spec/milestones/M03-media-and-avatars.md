@@ -11,7 +11,7 @@ Users can upload images through presigned URLs, the server safely re-encodes the
 - `PATCH /api/me` accepts `avatarMediaId` (rules in contract). `UserSummary.avatarUrl` = thumb URL.
 - Scheduled cleanup job for stale `PENDING` media (`08-security.md`). The orphaned-`COOK_PHOTO` cleanup is added in M06, once cook logs exist.
 - Rate limit rule `upload`.
-- Web: `ImageUpload` component (file picker + drag-drop, client-side resize to ≤ 2560 px JPEG 0.9 via canvas, progress bar using `XMLHttpRequest` upload progress, then `complete`), avatar section on `/settings`, `Avatar` component everywhere a user appears (initials fallback).
+- Web: `ImageUpload` component (file picker + drag-drop, client-side resize to ≤ 2560 px JPEG 0.9 via canvas, progress bar using `XMLHttpRequest` upload progress (styled per `09-ui-ux.md` §5 Ranking flow → Photo: 2px bar animated with `scaleX`), then `complete`), avatar section on `/settings`, `Avatar` component everywhere a user appears (initials fallback).
 
 ## Out of scope
 Cook photos (M06). Image deletion by users.

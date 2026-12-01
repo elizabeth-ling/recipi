@@ -15,7 +15,12 @@ Pin exact versions in M01 and record them in `AGENTS.md` → "Versions". Use the
 | pnpm | 9.x (`packageManager` field) |
 | Next.js | latest stable (App Router) |
 | React Query | `@tanstack/react-query` v5 |
-| Tailwind CSS | v4 |
+| Tailwind CSS | v4 (theme in `globals.css` `@theme`; no `tailwind.config`) |
+| shadcn/ui | latest CLI (`shadcn`), style `new-york`, on `radix-ui` 1.x |
+| UI libraries | `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `sonner`, `tw-animate-css` (shadcn's set) |
+| Motion | `motion` latest (import from `motion/react`) |
+| Icons | `lucide-react` latest |
+| Fonts | Inter, Newsreader via `next/font/google` (no package) |
 | Postgres | `pgvector/pgvector:pg16` |
 | Redis | `redis:7-alpine` |
 | MinIO | `minio/minio` latest + `minio/mc` |
@@ -80,16 +85,22 @@ recipi/
 │   ├── next.config.ts
 │   ├── tsconfig.json
 │   ├── vitest.config.ts
+│   ├── components.json            # shadcn/ui config (see spec/ui/README.md)
 │   ├── src/
 │   │   ├── app/                   # App Router routes (see below)
-│   │   ├── components/            # shared UI: Button, Avatar, PostCard, RecipeCard, ScoreBadge, TierPicker, ComparisonCard, ImageUpload, …
+│   │   ├── components/            # shared UI: Avatar, ListRow, Highlight, EmptyState, PostCard, RecipeCard, ScoreBadge, TierPicker, ComparisonCard, ImageUpload, …
+│   │   │   └── ui/                # shadcn/ui primitives, restyled (button, input, textarea, badge, dialog, popover, dropdown-menu, tooltip, tabs, sonner) — kebab-case file names
 │   │   ├── features/              # feature modules: auth/, feed/, library/, ranking/, profile/, messages/, settings/
 │   │   │   └── <feature>/         # hooks (useXxx.ts with React Query), components, api.ts
 │   │   ├── lib/
 │   │   │   ├── api/               # client.ts (fetch wrapper, refresh-on-401), types.ts (mirrors 03-api-contract), errors.ts
 │   │   │   ├── auth/              # AuthProvider, token store (in memory), useSession
 │   │   │   ├── ws/                # stomp client singleton, useChatSocket
-│   │   │   └── image/             # client-side resize before upload (max 2560 px, JPEG 0.9) — server still re-encodes
+│   │   │   ├── image/             # client-side resize before upload (max 2560 px, JPEG 0.9) — server still re-encodes
+│   │   │   ├── fonts.ts           # next/font: Inter, Newsreader
+│   │   │   ├── motion.ts          # shared motion transitions and variants
+│   │   │   ├── keyboard.ts        # single-key shortcut hook (j/k, /) — 09-ui-ux.md §8
+│   │   │   └── utils.ts           # cn()
 │   │   └── test/                  # vitest setup
 │   └── public/
 ├── extension/                     # see 05-browser-extension.md
@@ -138,7 +149,7 @@ All authenticated pages are client components wrapped by `AuthProvider`; no serv
 - Constants `UPPER_SNAKE`. Config keys `recipi.<feature>.<kebab-name>`.
 
 **TypeScript**
-- Files: components `PascalCase.tsx`; hooks `useCamelCase.ts`; others `camelCase.ts`.
+- Files: components `PascalCase.tsx`; hooks `useCamelCase.ts`; others `camelCase.ts`. Exception: shadcn/ui primitives in `components/ui/` keep shadcn's kebab-case names (`dropdown-menu.tsx`).
 - Types mirror API names (`Post`, `LibraryEntry`, `RankingSessionResponse`).
 - React Query keys: arrays starting with the feature: `["feed"]`, `["post", id]`, `["comments", postId]`, `["library", status]`, `["profile", username]`, `["conversations"]`, `["messages", conversationId]`.
 
@@ -165,8 +176,8 @@ All authenticated pages are client components wrapped by `AuthProvider`; no serv
 - ESLint (Next.js config + typescript-eslint) and Prettier; CI fails on warnings.
 - All server state through React Query; no global client state library. Local UI state with `useState`/`useReducer`.
 - Optimistic updates for likes, follows, and sending messages; roll back on error.
-- Accessible by default: semantic elements, labels on inputs, focus states, `alt` text on images, keyboard-operable comparison cards (←/→ to choose, `S` to skip).
-- Tailwind only (no CSS-in-JS). Design tokens in `globals.css` (`@theme`).
+- Accessible by default: semantic elements, labels on inputs, focus states, `alt` text on images, keyboard-operable comparison cards (←/→ to choose, `S` to skip), and the shortcuts in `09-ui-ux.md` §8.
+- Visual language, tokens, components and motion: **`09-ui-ux.md`** (reference files in `spec/ui/`). Tailwind only (no CSS-in-JS); design tokens in `globals.css` (`@theme`); UI primitives from shadcn/ui in `components/ui/`; icons from `lucide-react` only; animation with `motion` (`motion/react`) only.
 - Every user-visible error shows the API `detail` when present, else a generic message.
 
 **Tests**

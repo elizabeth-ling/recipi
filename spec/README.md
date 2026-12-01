@@ -23,6 +23,7 @@ Every milestone works end to end on its own; later milestones only add to earlie
 | [`06-repository-layout.md`](06-repository-layout.md) | Folder structure, routes, naming conventions, coding standards |
 | [`07-performance-observability.md`](07-performance-observability.md) | Targets, seed data, k6 scenarios, metrics, logging |
 | [`08-security.md`](08-security.md) | Auth flow, authorisation matrix, validation, rate limits, uploads, CSP |
+| [`09-ui-ux.md`](09-ui-ux.md) | Visual and interaction language: type, colour tokens, layout and app shell, components, icons, motion, keyboard shortcuts. Reference files in [`ui/`](ui/README.md) |
 
 ## Milestones
 

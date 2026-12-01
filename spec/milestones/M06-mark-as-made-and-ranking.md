@@ -21,7 +21,8 @@ The core Beli-style moment: a user moves a recipe from To make to Made by upload
     - `409 RANKING_CHANGED` → toast "Your rankings changed in another tab — let's redo the comparisons" and restart with the same photo/caption/tier.
   - `/library` **Made** tab: three sections by tier, each an ordered list (rank number, thumbnail, title, score badge, times made).
   - Profile **Ranked** tab (default tab) with the same view for any user.
-- `ScoreBadge` component: colour by tier (green LOVED, amber FINE, red DISLIKED), one decimal.
+- `ScoreBadge` component: neutral per `09-ui-ux.md` §5 (no tier colour), one decimal, `aria-label` with the tier ("8.7, loved it").
+- UI: tier/verdict picker, comparison cards, progress dots and the result step per `09-ui-ux.md` §5 "Ranking flow"; the result score uses `Highlight` with the sweep (`spec/ui/components/Highlight.tsx`) and `scoreReveal`; the Made list uses `ListRow` with `j`/`k`.
 
 ## Out of scope
 Showing posts in a feed (M08), likes/comments (M09), cross-tier moves on re-cook (documented limitation).
@@ -38,7 +39,7 @@ backend/src/test/java/com/recipi/library/RemoveMadeEntryIT.java
 web/src/app/(app)/cook/[entryId]/page.tsx
 web/src/features/ranking/{PhotoStep,TierStep,VerdictStep,ComparisonStep,ResultStep,useRankingSession}.tsx
 web/src/features/library/MadeList.tsx
-web/src/components/{ScoreBadge,TierSection}.tsx
+web/src/components/{ScoreBadge,TierSection,Highlight}.tsx
 e2e/tests/ranking.spec.ts
 ```
 

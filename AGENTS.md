@@ -90,6 +90,7 @@ docker run --rm -i --network recipi_default -e BASE_URL=http://nginx:8088 -e WS_
 
 - Backend: package-by-feature under `com.recipi`; constructor injection; thin controllers; `@Transactional` services; `ApiException(ErrorCode, …)` for all business errors; DTOs are records; inject `Clock`; no N+1 queries; native SQL for ranking shifts and feed queries; Google Java Format (AOSP) via Spotless.
 - Web: Next.js App Router, client components for authenticated pages, React Query for all server state (query keys start with the feature name), Tailwind only, strict TypeScript, no `any`, no `dangerouslySetInnerHTML`.
+- UI: follow `spec/09-ui-ux.md` — shadcn/ui primitives in `web/src/components/ui/` restyled via tokens (copy from `spec/ui/`), `lucide-react` icons only, `motion` from `motion/react` only, yellow only for highlights / active state / the one primary action, no shadows except floating layers.
 - Extension: MV3, plain TypeScript, no frameworks, only the Chrome APIs whitelisted in `spec/05-browser-extension.md` (so it works in Dia).
 - Tests: `*Test` = unit, `*IT` = integration (Testcontainers singleton base `IntegrationTest`), E2E in `e2e/tests/*.spec.ts` creating their own data.
 - Commits: Conventional Commits. One branch and one PR per milestone.
@@ -109,6 +110,11 @@ Filled in during M01 with exact pinned versions:
 | React | |
 | @tanstack/react-query | |
 | Tailwind CSS | |
+| shadcn/ui (CLI) | |
+| radix-ui | |
+| motion | |
+| lucide-react | |
+| sonner | |
 | Postgres image | pgvector/pgvector:pg16 |
 | Redis image | |
 | MinIO image | |

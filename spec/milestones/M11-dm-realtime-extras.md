@@ -13,6 +13,7 @@ Messaging feels alive: you see when the other person is typing and when they've 
   - Read receipts: while a conversation is open **and the tab is visible** (`document.visibilityState`), send `chat.read` for the newest message on open and on each new incoming message. Under the sender's last message that the other user has read, show "Seen" (only on the most recent such message).
   - Unread: nav **Messages** item shows a badge with `unread-count`; incremented locally on incoming MESSAGE events for conversations not currently open, refetched on reconnect and window focus. Inbox rows bold when `unread`.
   - **Share recipe:** "Send" button on recipe detail page and on COOKED/SAVED `PostCard`s → modal listing mutual followers (search filter) → optional note → sends RECIPE_CARD (creating the conversation if needed) → toast "Sent to @sam" with link.
+  - UI per `09-ui-ux.md` §5 "Messages": "typing…" is a static italic caption that fades in/out (no looping dots); the unread badge is an inverted grey chip (not yellow); the share modal uses `ui/dialog` with `ListRow`s; the "Sent to @sam" toast's link is a plain link action; a card's note renders as a `Quote`.
   - `RecipeCardMessage` bubble: image, title, domain, sender's score badge if present, click → `/recipes/[id]`; "Recipe unavailable" if `recipe` is null.
 
 ## Out of scope
