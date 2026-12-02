@@ -10,7 +10,11 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
-      className={cn(fieldClasses, "field-sizing-content min-h-16 px-2.5 py-1.5 text-body", className)}
+      className={cn(
+        fieldClasses,
+        "field-sizing-content min-h-16 px-2.5 py-1.5 text-body",
+        className,
+      )}
       {...props}
     />
   );

@@ -28,8 +28,7 @@ export const buttonVariants = cva(
           "text-fg-secondary hover:bg-muted hover:text-foreground [&_svg]:text-fg-tertiary hover:[&_svg]:text-foreground aria-pressed:text-foreground",
         // 18px line box; the pseudo-element pads the hit target to 28px.
         link: "link h-auto px-0 active:scale-100 after:absolute after:-inset-y-[5px] after:inset-x-0 after:content-['']",
-        destructive:
-          "text-destructive hover:bg-muted [&_svg]:text-destructive",
+        destructive: "text-destructive hover:bg-muted [&_svg]:text-destructive",
       },
       size: {
         sm: "h-7 px-2.5",
