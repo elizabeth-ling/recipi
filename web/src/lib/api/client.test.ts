@@ -1,0 +1,82 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { API_BASE_URL, ApiError, apiFetch } from "./client";
+
+function jsonResponse(body: unknown, status: number, contentType = "application/json") {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": contentType } });
+}
+
+describe("apiFetch", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("parses a successful JSON response", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ status: "UP", version: "0.1.0", commit: "abc1234" }, 200));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const body = await apiFetch<{ status: string; version: string }>("/api/health");
+
+    expect(body).toEqual({ status: "UP", version: "0.1.0", commit: "abc1234" });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`${API_BASE_URL}/api/health`);
+    expect(new Headers(init.headers).get("Accept")).toBe("application/json");
+  });
+
+  it("throws ApiError with status, code and detail for Problem Details", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse(
+          {
+            type: "about:blank",
+            title: "Validation failed",
+            status: 400,
+            code: "VALIDATION_FAILED",
+            detail: "One or more fields are invalid.",
+            errors: [{ field: "username", message: "must match ^[a-z0-9_]{3,20}$" }],
+            requestId: "5f0c3c1e-8a63-4b8e-9f7e-0b8e5d1d2a41",
+          },
+          400,
+          "application/problem+json",
+        ),
+      ),
+    );
+
+    const error = await apiFetch("/api/anything").catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    const apiError = error as ApiError;
+    expect(apiError.status).toBe(400);
+    expect(apiError.code).toBe("VALIDATION_FAILED");
+    expect(apiError.detail).toBe("One or more fields are invalid.");
+    expect(apiError.errors).toEqual([
+      { field: "username", message: "must match ^[a-z0-9_]{3,20}$" },
+    ]);
+    expect(apiError.requestId).toBe("5f0c3c1e-8a63-4b8e-9f7e-0b8e5d1d2a41");
+    expect(apiError.message).toBe("One or more fields are invalid.");
+  });
+
+  it("throws ApiError with code UNKNOWN for a non-JSON error body", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response("<html>Bad gateway</html>", {
+          status: 502,
+          statusText: "Bad Gateway",
+          headers: { "Content-Type": "text/html" },
+        }),
+      ),
+    );
+
+    const error = (await apiFetch("/api/health").catch((e: unknown) => e)) as ApiError;
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.status).toBe(502);
+    expect(error.code).toBe("UNKNOWN");
+    expect(error.detail).toBeUndefined();
+  });
+});

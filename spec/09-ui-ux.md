@@ -19,7 +19,7 @@ The visual and interaction language for the web app (and, where noted, the exten
 | Serif | **Newsreader** (fallback Source Serif 4, Georgia, serif), optical size axis on | Page titles, section headings, dialog titles, empty-state headlines, recipe and row titles, excerpts and quotes, the ranking result score | 400–500. Never bold. Italic allowed for emphasis. |
 | Sans | **Inter**, `font-feature-settings: "cv11", "ss01"` | Everything else | 400 and 500 only |
 
-Both fonts load through `next/font/google` (self-hosted at build time) and are exposed as `--font-serif` and `--font-sans` (`spec/ui/fonts.ts`, `globals.css`). The theme defines only `font-normal` (400) and `font-medium` (500); "bold" anywhere in a milestone file means `font-medium`.
+Newsreader loads through `next/font/google` and Inter through `next/font/local` from `web/src/fonts/` (the Google subset drops `cv11`/`ss01`; ADR 0002); both are self-hosted at build time and are exposed as `--font-serif` and `--font-sans` (`spec/ui/fonts.ts`, `globals.css`). The theme defines only `font-normal` (400) and `font-medium` (500); "bold" anywhere in a milestone file means `font-medium`.
 
 | Token (Tailwind class) | Font | Size / line height | Use |
 |---|---|---|---|
@@ -237,7 +237,7 @@ Any newly added shadcn component must be adjusted before it's committed:
 4. Replace animation timings with `duration-180 ease-standard` (enter) and `duration-120` (exit), and `zoom-in-95` with `zoom-in-98`.
 5. Replace `focus-visible:ring-[3px]` with nothing, so the global focus outline applies (inputs excepted).
 
-ESLint enforces the worst case. `web/eslint.config.mjs` adds `no-restricted-syntax` for string literals and template elements matching `/\b(hover|focus|data-\[highlighted\]|data-highlighted):bg-accent\b/`, with the message "bg-accent is yellow; use bg-muted for hover/focus fills".
+ESLint enforces the worst case. `web/eslint.config.mjs` adds `no-restricted-syntax` for string literals and template elements matching `/\b(hover|focus|data-\[highlighted\]|data-highlighted):bg-accent(?![\w-])/` (a trailing `\b` would also flag the primary button's `hover:bg-accent-hover`), with the message "bg-accent is yellow; use bg-muted for hover/focus fills".
 
 ## 6. Icons
 

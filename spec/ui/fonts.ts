@@ -3,14 +3,21 @@
 // Google, so the CSP stays font-src 'self' via default-src). Apply both
 // `.variable` classes to <html> (not <body>): globals.css resolves
 // --font-sans / --font-serif on :root from --font-inter / --font-newsreader.
-import { Inter, Newsreader } from "next/font/google";
+import { Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 
-export const inter = Inter({
-  subsets: ["latin"],
+// Inter is self-hosted (ADR 0001 item 11, ADR 0002): the Google Fonts subset
+// drops the cv11/ss01 features the spec relies on. The file is the official
+// InterVariable v4.1 subset to Google's "latin" range with every OpenType
+// feature kept (web/src/fonts/README.md). Variable font; only 400 and 500 are
+// used (enforced by the theme, which defines no other font-weight utilities).
+export const inter = localFont({
+  src: "../fonts/InterVariable-latin.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-inter",
   display: "swap",
-  // Variable font; only 400 and 500 are used (enforced by the theme, which
-  // defines no other font-weight utilities).
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
 export const newsreader = Newsreader({

@@ -1,0 +1,293 @@
+/*
+ * Recipi design tokens and base styles. Copy to web/src/app/globals.css (M01).
+ * Spec: spec/09-ui-ux.md. Tailwind v4: there is no tailwind.config file; the
+ * @theme blocks below are the theme config.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ---------------------------------------------------------------------------
+ * 1. Raw tokens (light). Dark mode follows the OS (prefers-color-scheme);
+ *    there is no in-app toggle. See 09-ui-ux.md §3.
+ * ------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --surface: #fafaf9;
+  --muted: #f5f5f4;
+  --border: #e7e5e4;
+  --border-strong: #d6d3d1;
+
+  --foreground: #1c1917;
+  --text-secondary: #57534e;
+  --text-tertiary: #78716c; /* never on --muted: 4.40:1 fails AA */
+  --text-disabled: #a8a29e; /* disabled or decorative only */
+
+  --accent: #facc15;
+  --accent-hover: #eab308;
+  --accent-foreground: #1c1917; /* always dark text on yellow */
+  --highlight: rgb(253 224 71 / 0.45);
+  --highlight-strong: rgb(250 204 21 / 0.65);
+  --ring: #eab308;
+  --destructive: #dc2626;
+
+  --popover: var(--background);
+  --popover-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.15);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #141413;
+    --surface: #1c1b1a;
+    --muted: #262524;
+    --border: #2e2d2b;
+    --border-strong: #3f3d3a;
+
+    --foreground: #f5f5f4;
+    --text-secondary: #a8a29e;
+    --text-tertiary: #8a847e; /* never on --muted: 4.14:1 fails AA */
+    --text-disabled: #57534e;
+
+    --accent: #facc15;
+    --accent-hover: #eab308;
+    --accent-foreground: #1c1917;
+    --highlight: rgb(250 204 21 / 0.22);
+    --highlight-strong: rgb(250 204 21 / 0.4);
+    --ring: #eab308;
+    --destructive: #f87171;
+
+    --popover: var(--surface);
+    --popover-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Tailwind colour utilities (inline so they follow the :root swap).
+ *    Recipi names first, then the shadcn/ui slots mapped onto them.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-tertiary: var(--text-tertiary);
+  --color-fg-disabled: var(--text-disabled);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-strong: var(--highlight-strong);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+
+  /* shadcn/ui slots. NOTE: shadcn's own "accent" slot (hover fill) collides
+     with our yellow --accent; installed components must use bg-muted for
+     hover/focus fills instead. See 09-ui-ux.md §5 "After shadcn add". */
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
+  --color-secondary: var(--background);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted-foreground: var(--text-tertiary);
+  --color-card: var(--background);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-input: var(--border);
+
+  --shadow-popover: var(--popover-shadow);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. Type, radius, layout, motion tokens.
+ * ------------------------------------------------------------------------- */
+@theme {
+  /* Fonts. --font-inter / --font-newsreader are set by next/font on <html>
+     (web/src/lib/fonts.ts); these expose them as --font-sans / --font-serif. */
+  --font-*: initial;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), "Source Serif 4", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* The six-step scale replaces Tailwind's default text-* sizes. */
+  --text-*: initial;
+  --text-display: 28px;
+  --text-display--line-height: 34px;
+  --text-display--letter-spacing: -0.01em;
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  --text-subtitle: 16px;
+  --text-subtitle--line-height: 22px;
+  --text-body: 13px;
+  --text-body--line-height: 20px;
+  --text-small: 12px;
+  --text-small--line-height: 18px;
+  --text-caption: 11px;
+  --text-caption--line-height: 16px;
+  --text-caption--letter-spacing: 0.01em;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+
+  /* Radius: 2px highlight, 6px controls, 8px cards and popovers. */
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* No elevation scale: flat surfaces. Only floating layers get a shadow
+     (shadow-popover, defined above). */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --container-content: 720px;
+  --container-content-narrow: 640px;
+  --container-prose: 68ch;
+  --container-sidebar: 220px;
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Base.
+ * ------------------------------------------------------------------------- */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--highlight-strong);
+    color: inherit;
+  }
+
+  /* Every interactive element: 2px yellow ring, 2px offset. Outline (not
+     box-shadow) so it survives forced-colors mode. Inputs override this with
+     their own inset ring (components/ui/input.tsx). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--text-tertiary);
+    opacity: 1;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. Utilities.
+ * ------------------------------------------------------------------------- */
+
+/* Inline link in running text: foreground, 1px underline, offset 3px. */
+@utility link {
+  color: var(--foreground);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: var(--accent);
+  }
+}
+
+/* 11px uppercase label: the only place uppercase is allowed. */
+@utility label-caps {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Highlighter: wraps cleanly across lines. Drawn as a background image so
+   the sweep can animate it (transforms don't apply to inline boxes). */
+@utility highlight {
+  background-image: linear-gradient(var(--highlight), var(--highlight));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 100% 100%;
+  padding: 0 2px;
+  border-radius: var(--radius-xs);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: var(--foreground);
+  &:where(:hover, [data-selected="true"]) {
+    background-image: linear-gradient(var(--highlight-strong), var(--highlight-strong));
+  }
+}
+
+/* Signature interaction: highlight sweeps in from the left over 220ms.
+   The one allowed non-transform animation (paint-only background-size);
+   see 09-ui-ux.md §7. */
+@utility highlight-sweep {
+  animation: highlight-sweep 220ms var(--ease-standard) both;
+}
+
+@keyframes highlight-sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. Reduced motion: everything still works; movement becomes a plain fade.
+ *    Motion components are handled by <MotionConfig reducedMotion="user">.
+ *    This covers CSS: tw-animate-css popovers/dialogs, press scale, sweep.
+ * ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    scroll-behavior: auto !important;
+  }
+  .highlight-sweep {
+    animation: none;
+  }
+  :active {
+    scale: none !important;
+  }
+}

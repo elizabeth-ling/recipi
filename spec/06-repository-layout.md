@@ -20,7 +20,7 @@ Pin exact versions in M01 and record them in `AGENTS.md` → "Versions". Use the
 | UI libraries | `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `sonner`, `tw-animate-css` (shadcn's set) |
 | Motion | `motion` latest (import from `motion/react`) |
 | Icons | `lucide-react` latest |
-| Fonts | Inter, Newsreader via `next/font/google` (no package) |
+| Fonts | Newsreader via `next/font/google`; Inter v4.1 self-hosted via `next/font/local` (`web/src/fonts/`, ADR 0002) (no package) |
 | Postgres | `pgvector/pgvector:pg16` |
 | Redis | `redis:7-alpine` |
 | MinIO | `pgsty/minio` + `pgsty/mc` (from-source MinIO rebuilds; upstream images are no longer published — ADR 0002) |
