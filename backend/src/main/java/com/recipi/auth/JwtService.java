@@ -72,7 +72,14 @@ public class JwtService {
                             .parseSignedClaims(token)
                             .getPayload();
         } catch (ExpiredJwtException e) {
-            throw new TokenExpiredException();
+            // jjwt checks exp before required claims (the signature is already verified):
+            // only a token that is otherwise ours counts as expired.
+            Claims expired = e.getClaims();
+            if (ISSUER.equals(expired.getIssuer())
+                    && ACCESS_TYPE.equals(expired.get(TYPE_CLAIM, String.class))) {
+                throw new TokenExpiredException();
+            }
+            throw new InvalidTokenException();
         } catch (JwtException | IllegalArgumentException e) {
             throw new InvalidTokenException();
         }

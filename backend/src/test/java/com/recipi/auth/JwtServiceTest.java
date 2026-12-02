@@ -101,6 +101,24 @@ class JwtServiceTest {
     }
 
     @Test
+    void expiredTokenWithWrongIssuerOrTypeIsInvalidNotExpired() {
+        for (String[] claims : new String[][] {{"someone-else", "access"}, {"recipi", "refresh"}}) {
+            String token =
+                    Jwts.builder()
+                            .subject(UUID.randomUUID().toString())
+                            .issuer(claims[0])
+                            .expiration(Date.from(clock.instant().minusSeconds(3600)))
+                            .claim("typ", claims[1])
+                            .signWith(new SecretKeySpec(SECRET, "HmacSHA256"), Jwts.SIG.HS256)
+                            .compact();
+
+            assertThatThrownBy(() -> jwt.verify(token))
+                    .as(String.join("/", claims))
+                    .isInstanceOf(JwtService.InvalidTokenException.class);
+        }
+    }
+
+    @Test
     void rejectsGarbage() {
         assertThatThrownBy(() -> jwt.verify("not.a.jwt"))
                 .isInstanceOf(JwtService.InvalidTokenException.class);
