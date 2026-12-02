@@ -82,7 +82,9 @@ class MeControllerIT extends IntegrationTest {
                 List.<Map<String, Object>>of(
                         Map.of("displayName", "   "),
                         Map.of("displayName", "x".repeat(51)),
-                        Map.of("bio", "b".repeat(281)))) {
+                        Map.of("displayName", "🍅".repeat(51)),
+                        Map.of("bio", "b".repeat(281)),
+                        Map.of("bio", "🍅".repeat(281)))) {
             ResponseEntity<JsonNode> response = api.patch("/api/me", body, "Authorization", bearer);
 
             assertThat(response.getStatusCode())
@@ -112,6 +114,23 @@ class MeControllerIT extends IntegrationTest {
                         authHelper.bearer(alex));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void lengthsCountCharactersNotUtf16Units() {
+        // Like the DB's char_length: an emoji is one character (two UTF-16 units).
+        User alex = testData.user("alex");
+
+        ResponseEntity<JsonNode> response =
+                api.patch(
+                        "/api/me",
+                        Map.of("displayName", "🍅".repeat(50), "bio", "🍅".repeat(280)),
+                        "Authorization",
+                        authHelper.bearer(alex));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().path("displayName").asText()).isEqualTo("🍅".repeat(50));
+        assertThat(response.getBody().path("bio").asText()).isEqualTo("🍅".repeat(280));
     }
 
     @Test

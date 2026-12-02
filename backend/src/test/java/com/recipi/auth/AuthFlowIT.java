@@ -96,6 +96,24 @@ class AuthFlowIT extends IntegrationTest {
     }
 
     @Test
+    void displayNameLengthCountsCharactersNotUtf16Units() {
+        ResponseEntity<JsonNode> response =
+                api.post(
+                        "/api/auth/signup",
+                        Map.of(
+                                "email",
+                                "alex@example.com",
+                                "username",
+                                "alex",
+                                "displayName",
+                                "🍅".repeat(50),
+                                "password",
+                                PASSWORD));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    }
+
+    @Test
     void duplicateEmailAndUsernameAreConflicts() {
         api.signup("alex", "alex@example.com", PASSWORD);
 

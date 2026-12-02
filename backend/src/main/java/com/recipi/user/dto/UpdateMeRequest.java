@@ -1,8 +1,8 @@
 package com.recipi.user.dto;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.recipi.common.CodePointLength;
 import com.recipi.common.Text;
-import jakarta.validation.constraints.Size;
 
 /**
  * PATCH /api/me; every field optional ({@code null} = unchanged). {@code avatarMediaId} is a {@link
@@ -10,8 +10,8 @@ import jakarta.validation.constraints.Size;
  * including JSON {@code null}) and reject it until M03.
  */
 public record UpdateMeRequest(
-        @Size(min = 1, max = 50) String displayName,
-        @Size(max = 280) String bio,
+        @CodePointLength(min = 1, max = 50) String displayName,
+        @CodePointLength(max = 280) String bio,
         JsonNode avatarMediaId) {
 
     public UpdateMeRequest {

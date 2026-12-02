@@ -1,21 +1,21 @@
 package com.recipi.auth.dto;
 
+import com.recipi.common.CodePointLength;
 import com.recipi.common.Text;
 import com.recipi.user.Usernames;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 
 /**
  * POST /api/auth/signup. Email and display name are trimmed, username trimmed and lowercased. The
  * password is never trimmed; its length and content rules live in {@code PasswordPolicy}.
  */
 public record SignupRequest(
-        @NotBlank @Email @Size(max = 254) String email,
+        @NotBlank @Email @CodePointLength(max = 254) String email,
         @NotNull @Pattern(regexp = Usernames.REGEX, message = Usernames.MESSAGE) String username,
-        @NotBlank @Size(min = 1, max = 50) String displayName,
+        @NotBlank @CodePointLength(min = 1, max = 50) String displayName,
         @NotNull String password) {
 
     public SignupRequest {
