@@ -97,6 +97,7 @@ class AuthCsrfIT extends IntegrationTest {
                         "POST");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(response.getBody().path("code").asText()).isEqualTo("FORBIDDEN");
         assertThat(response.getHeaders().getAccessControlAllowOrigin()).isNull();
     }
 }

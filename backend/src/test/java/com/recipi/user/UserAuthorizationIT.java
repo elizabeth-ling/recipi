@@ -56,6 +56,7 @@ class UserAuthorizationIT extends IntegrationTest {
                             authHelper.bearer(alex));
 
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+            assertThat(response.getBody().path("code").asText()).isEqualTo("NOT_FOUND");
         }
         assertThat(
                         jdbc.queryForObject(
@@ -76,6 +77,7 @@ class UserAuthorizationIT extends IntegrationTest {
         }
         ResponseEntity<JsonNode> patch = api.patch("/api/me", Map.of("bio", "x"));
         assertThat(patch.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(patch.getBody().path("code").asText()).isEqualTo("UNAUTHENTICATED");
     }
 
     @Test

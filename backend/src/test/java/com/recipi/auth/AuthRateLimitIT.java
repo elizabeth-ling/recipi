@@ -65,6 +65,7 @@ class AuthRateLimitIT extends IntegrationTest {
 
         assertRateLimited(blocked, 15 * 60);
         assertThat(otherAccount.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(otherAccount.getBody().path("code").asText()).isEqualTo("INVALID_CREDENTIALS");
     }
 
     @Test
