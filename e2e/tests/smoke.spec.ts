@@ -1,9 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test("home page shows the API is up", async ({ page }) => {
+import { newUser, signUpViaUi } from "../fixtures/users";
+
+// Since M02 the home page needs a session (ADR 0003 A12): logged out it
+// redirects to /login; logged in it shows the API health line.
+test("logged-out home redirects to login", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Recipi" })).toBeVisible();
+  await expect(page).toHaveURL("/login");
+  await expect(page.getByRole("heading", { level: 1, name: "Log in" })).toBeVisible();
+});
+
+test("home page shows the API is up", async ({ page }) => {
+  await signUpViaUi(page, newUser());
+
   await expect(page.getByTestId("api-status")).toHaveText("API: UP");
 });
 
@@ -12,7 +22,7 @@ test("home page shows the API is up", async ({ page }) => {
 // and on and compare pixels; a feature Inter lacks ("zzzz") is the control
 // that must render identically.
 test("body text renders Inter with cv11 and ss01", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/login");
   await page.evaluate(() => document.fonts.ready);
 
   const bodyFeatures = await page.evaluate(
