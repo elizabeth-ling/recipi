@@ -1,54 +1,103 @@
-// Fetch wrapper for the Recipi API (03-api-contract.md). Non-2xx responses are
-// RFC 9457 Problem Details and are thrown as ApiError.
-// TODO(M02): attach the in-memory access token and refresh once on 401.
+// Fetch wrapper for the Recipi API (03-api-contract.md). Attaches the in-memory
+// access token; on `401 TOKEN_EXPIRED` it refreshes once (cookie) and retries
+// the request once. Non-2xx responses are thrown as ApiError (Problem Details).
+import { tokenStore } from "@/lib/auth/tokenStore";
+
+import { ApiError, type ProblemDetails } from "./errors";
+import type { AuthResponse } from "./types";
+
+export { ApiError, type FieldError, type ProblemDetails } from "./errors";
 
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
 
-export interface FieldError {
-  field: string;
-  message: string;
+/** Required on the cookie endpoints (refresh, logout) — CSRF defence, 08-security.md. */
+export const CSRF_HEADERS = { "X-Requested-With": "recipi-web" } as const;
+
+export interface ApiFetchInit extends RequestInit {
+  /** JSON body; serialised and sent with Content-Type application/json. */
+  json?: unknown;
+  /** Send the access token (default true). */
+  auth?: boolean;
 }
 
-export interface ProblemDetails {
-  type?: string;
-  title?: string;
-  status?: number;
-  code?: string;
-  detail?: string;
-  errors?: FieldError[];
-  requestId?: string;
+type SessionListener = (session: AuthResponse | null) => void;
+let sessionListener: SessionListener | null = null;
+
+/**
+ * AuthProvider registers here to hear about refreshes made by the client
+ * (new user data) and about the session ending (refresh failed).
+ */
+export function setSessionListener(listener: SessionListener | null): void {
+  sessionListener = listener;
 }
 
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly detail: string | undefined;
-  readonly errors: FieldError[];
-  readonly requestId: string | undefined;
+let refreshInFlight: Promise<AuthResponse> | null = null;
 
-  constructor(status: number, problem: ProblemDetails) {
-    super(problem.detail ?? problem.title ?? `Request failed with status ${status}`);
-    this.name = "ApiError";
-    this.status = status;
-    this.code = problem.code ?? "UNKNOWN";
-    this.detail = problem.detail;
-    this.errors = problem.errors ?? [];
-    this.requestId = problem.requestId;
+/**
+ * POST /api/auth/refresh. Concurrent callers share one request, because the
+ * server rotates the cookie and treats a second use of the old one as reuse.
+ */
+export function refreshSession(): Promise<AuthResponse> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const session = await apiFetch<AuthResponse>("/api/auth/refresh", {
+          method: "POST",
+          auth: false,
+          credentials: "include",
+          headers: CSRF_HEADERS,
+        });
+        tokenStore.set(session.accessToken);
+        return session;
+      } catch (error) {
+        tokenStore.clear();
+        throw error;
+      }
+    })().finally(() => {
+      refreshInFlight = null;
+    });
   }
+  return refreshInFlight;
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
+export async function apiFetch<T>(path: string, init: ApiFetchInit = {}): Promise<T> {
+  const response = await send(path, init);
+  if (response.ok) return parse<T>(response);
+
+  const problem = await readProblem(response);
+  const useAuth = init.auth !== false;
+  if (useAuth && response.status === 401 && problem.code === "TOKEN_EXPIRED") {
+    let session: AuthResponse;
+    try {
+      session = await refreshSession();
+    } catch (refreshError) {
+      sessionListener?.(null);
+      throw refreshError;
+    }
+    sessionListener?.(session);
+    const retried = await send(path, init);
+    if (retried.ok) return parse<T>(retried);
+    throw new ApiError(retried.status, await readProblem(retried));
+  }
+  throw new ApiError(response.status, problem);
+}
+
+function send(path: string, init: ApiFetchInit): Promise<Response> {
+  const { json, auth = true, ...rest } = init;
+  const headers = new Headers(rest.headers);
   if (!headers.has("Accept")) headers.set("Accept", "application/json");
-
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, await readProblem(response));
+  const token = tokenStore.get();
+  if (auth && token) headers.set("Authorization", `Bearer ${token}`);
+  let body = rest.body;
+  if (json !== undefined) {
+    headers.set("Content-Type", "application/json");
+    body = JSON.stringify(json);
   }
-  if (response.status === 204) {
-    return undefined as T;
-  }
+  return fetch(`${API_BASE_URL}${path}`, { ...rest, headers, body });
+}
+
+async function parse<T>(response: Response): Promise<T> {
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 

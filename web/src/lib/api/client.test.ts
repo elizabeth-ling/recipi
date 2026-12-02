@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { API_BASE_URL, ApiError, apiFetch } from "./client";
+import { API_BASE_URL, ApiError, apiFetch, refreshSession } from "./client";
 
 function jsonResponse(body: unknown, status: number, contentType = "application/json") {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": contentType } });
@@ -78,5 +78,25 @@ describe("apiFetch", () => {
     expect(error.status).toBe(502);
     expect(error.code).toBe("UNKNOWN");
     expect(error.detail).toBeUndefined();
+  });
+});
+
+describe("refreshSession", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("shares one request between concurrent callers", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        jsonResponse({ accessToken: "t", expiresIn: 900, user: { username: "alex" } }, 200),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const [a, b] = await Promise.all([refreshSession(), refreshSession()]);
+
+    expect(a).toBe(b);
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 });
