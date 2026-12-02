@@ -35,13 +35,15 @@ step "JS packages: install, lint, typecheck, test, build"
 pnpm install --frozen-lockfile
 pnpm -r lint
 pnpm -r typecheck
-pnpm -r test
+pnpm -r --filter '!e2e' test   # e2e's test needs the servers; it runs below
 pnpm -r build
 
 step "E2E: start API and web, run Playwright"
+pnpm --filter e2e exec playwright install chromium
 SPRING_PROFILES_ACTIVE=local java -jar backend/build/libs/recipi-api.jar > .loop/verify-api.log 2>&1 &
 API_PID=$!
-pnpm --filter web start > .loop/verify-web.log 2>&1 &
+# exec so $WEB_PID is the Next.js server itself and cleanup actually stops it.
+(cd web && exec ./node_modules/.bin/next start --port 3000) > .loop/verify-web.log 2>&1 &
 WEB_PID=$!
 wait_for http://localhost:8080/api/health 120 || { tail -50 .loop/verify-api.log; exit 1; }
 wait_for http://localhost:3000 60 || { tail -50 .loop/verify-web.log; exit 1; }
