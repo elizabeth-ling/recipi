@@ -110,8 +110,16 @@ describe("LoginForm", () => {
     expect(tokenStore.get()).toBe("token-1");
   });
 
-  it("ignores an off-site ?next=", async () => {
-    search = new URLSearchParams({ next: "//evil.example/x" });
+  it.each([
+    "next=//evil.example/x",
+    "next=/%09/evil.example",
+    "next=/%0a/evil.example",
+    "next=/%0d/evil.example",
+    "next=/%5Cevil.example",
+    "next=/%5C/evil.example",
+    "next=https://evil.example/",
+  ])("ignores an off-site ?%s", async (query) => {
+    search = new URLSearchParams(query);
     stubFetch({
       "/api/auth/refresh": [loggedOut()],
       "/api/auth/login": [json(session("token-1"))],
