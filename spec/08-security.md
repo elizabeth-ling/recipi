@@ -15,7 +15,7 @@ Out of scope: DDoS, compromised infrastructure, malicious browser extensions ins
 ## Authentication
 
 ### Passwords
-- BCrypt (Spring `BCryptPasswordEncoder`, strength 12).
+- BCrypt (Spring `BCryptPasswordEncoder`, strength 12) over `base64(SHA-256(utf8(password)))`, so passwords longer than BCrypt's 72-byte input limit work (ADR 0003 A15).
 - Policy: 10–128 characters, not equal to username or email, not in a bundled list of the 10,000 most common passwords (`backend/src/main/resources/security/common-passwords.txt`). No composition rules.
 - Login compares against a dummy hash when the user doesn't exist (equal timing).
 

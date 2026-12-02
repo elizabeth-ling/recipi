@@ -124,6 +124,31 @@ class AuthFlowIT extends IntegrationTest {
     }
 
     @Test
+    void passwordsOver72BytesSignUpAndLogIn() {
+        // BCrypt's limit is 72 bytes; the contract allows 128 characters (ADR 0003 A15).
+        String ascii = "k".repeat(120) + "-ascii!!";
+        String multibyte = "🍅".repeat(127) + "é"; // 128 code points, 510 UTF-8 bytes
+        Map<String, String> accounts = Map.of("longascii", ascii, "longemoji", multibyte);
+
+        accounts.forEach((username, password) -> {
+            ResponseEntity<JsonNode> signup =
+                    api.signup(username, username + "@example.com", password);
+            assertThat(signup.getStatusCode()).as(username).isEqualTo(HttpStatus.CREATED);
+
+            ResponseEntity<JsonNode> login = api.login(username, password);
+            assertThat(login.getStatusCode()).as(username).isEqualTo(HttpStatus.OK);
+
+            // Same first 72 bytes, different tail: must not log in.
+            String changedTail =
+                    password.substring(0, password.length() - 1)
+                            + (password.endsWith("!") ? "?" : "è");
+            ResponseEntity<JsonNode> wrong = api.login(username, changedTail);
+            assertThat(wrong.getStatusCode()).as(username).isEqualTo(HttpStatus.UNAUTHORIZED);
+            assertThat(wrong.getBody().path("code").asText()).isEqualTo("INVALID_CREDENTIALS");
+        });
+    }
+
+    @Test
     void wrongPasswordAndUnknownUserReturnIdenticalBodies() {
         api.signup("alex", "alex@example.com", PASSWORD);
 

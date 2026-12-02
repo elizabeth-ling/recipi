@@ -2,6 +2,7 @@ package com.recipi.config;
 
 import com.recipi.auth.JwtAuthFilter;
 import com.recipi.auth.JwtService;
+import com.recipi.auth.PrehashingPasswordEncoder;
 import com.recipi.common.ErrorCode;
 import com.recipi.common.ProblemWriter;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -98,6 +99,7 @@ public class SecurityConfig {
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(BCRYPT_STRENGTH);
+        // Pre-hashed so passwords over BCrypt's 72-byte limit work (ADR 0003 A15).
+        return new PrehashingPasswordEncoder(new BCryptPasswordEncoder(BCRYPT_STRENGTH));
     }
 }
