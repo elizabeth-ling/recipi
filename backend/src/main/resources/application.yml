@@ -27,6 +27,9 @@ spring:
   data:
     redis:
       url: ${REDIS_URL:redis://localhost:6379}
+      # Rate limiting fails open; don't let a stuck Redis hold requests for Lettuce's 60 s default.
+      timeout: 500ms
+      connect-timeout: 1s
   mvc:
     problemdetails:
       # Off: com.recipi.common.GlobalExceptionHandler renders every error (03-api-contract.md).

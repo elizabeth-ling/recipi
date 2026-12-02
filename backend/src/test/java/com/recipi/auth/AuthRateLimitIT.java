@@ -37,6 +37,21 @@ class AuthRateLimitIT extends IntegrationTest {
     }
 
     @Test
+    void everyCounterIsCreatedWithAnExpiry() {
+        api.login("user1", "wrong password");
+        api.login("user1", "wrong password");
+
+        var keys = redis.keys("rl:*");
+        assertThat(keys).anyMatch(k -> k.startsWith("rl:login:"));
+        for (String key : keys) {
+            assertThat(redis.getExpire(key)).as(key).isPositive();
+        }
+        String loginKey = keys.stream().filter(k -> k.startsWith("rl:login:")).findFirst().get();
+        assertThat(redis.opsForValue().get(loginKey)).isEqualTo("2");
+        assertThat(redis.getExpire(loginKey)).isBetween(1L, 61L);
+    }
+
+    @Test
     void loginLimitResetsInNextWindow() {
         for (int i = 0; i < 11; i++) {
             api.login("user" + i, "wrong password");
