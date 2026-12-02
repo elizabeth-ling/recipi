@@ -311,6 +311,21 @@ class AuthFlowIT extends IntegrationTest {
         assertThat(response.getBody().path("code").asText()).isEqualTo("NOT_FOUND");
     }
 
+    @Test
+    void unacceptableAcceptHeaderIsMalformedRequestNotServerError() {
+        String token =
+                api.signup("alex", "alex@example.com", PASSWORD)
+                        .getBody()
+                        .path("accessToken")
+                        .asText();
+
+        ResponseEntity<JsonNode> response =
+                api.get("/api/me", "Authorization", Api.bearer(token), "Accept", "text/plain");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().path("code").asText()).isEqualTo("MALFORMED_REQUEST");
+    }
+
     private void assertPasswordRejected(String password, String message) {
         assertPasswordRejected(password, message, "alex");
     }
