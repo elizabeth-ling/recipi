@@ -1,0 +1,4 @@
+# Local development: plain-text logs (see logback-spring.xml), defaults match docker-compose.yml.
+logging:
+  level:
+    com.recipi: DEBUG

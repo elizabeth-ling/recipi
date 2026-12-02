@@ -1,0 +1,8 @@
+# Integration tests (IntegrationTest base class). Datasource, Redis and S3 come from
+# Testcontainers via @DynamicPropertySource.
+management:
+  server:
+    port: 0
+logging:
+  level:
+    com.recipi: DEBUG
