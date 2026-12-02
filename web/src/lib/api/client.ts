@@ -33,6 +33,31 @@ export function setSessionListener(listener: SessionListener | null): void {
 
 let refreshInFlight: Promise<AuthResponse> | null = null;
 
+/** Web Lock shared by every tab of this origin while a refresh is in flight. */
+export const REFRESH_LOCK = "recipi-refresh";
+
+function postRefresh(): Promise<AuthResponse> {
+  return apiFetch<AuthResponse>("/api/auth/refresh", {
+    method: "POST",
+    auth: false,
+    credentials: "include",
+    headers: CSRF_HEADERS,
+  });
+}
+
+/**
+ * Runs the refresh under a cross-tab Web Lock, so a second tab waits and then
+ * sends the already-rotated cookie instead of the old one (which the server
+ * would treat as reuse and revoke the whole family). Without the Locks API it
+ * falls back to the per-tab guard only.
+ */
+async function refreshAcrossTabs(): Promise<AuthResponse> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks) return postRefresh();
+  // lib.dom types the result as Promise<Promise<T>>; awaiting flattens it.
+  return await locks.request(REFRESH_LOCK, postRefresh);
+}
+
 /**
  * POST /api/auth/refresh. Concurrent callers share one request, because the
  * server rotates the cookie and treats a second use of the old one as reuse.
@@ -44,12 +69,7 @@ export function refreshSession(): Promise<AuthResponse> {
       // token store; a late refresh result must not overwrite or clear it.
       const before = tokenStore.get();
       try {
-        const session = await apiFetch<AuthResponse>("/api/auth/refresh", {
-          method: "POST",
-          auth: false,
-          credentials: "include",
-          headers: CSRF_HEADERS,
-        });
+        const session = await refreshAcrossTabs();
         if (tokenStore.get() === before) tokenStore.set(session.accessToken);
         return session;
       } catch (error) {

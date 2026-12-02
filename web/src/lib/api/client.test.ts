@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { tokenStore } from "@/lib/auth/tokenStore";
 
-import { API_BASE_URL, ApiError, apiFetch, refreshSession } from "./client";
+import { API_BASE_URL, ApiError, apiFetch, REFRESH_LOCK, refreshSession } from "./client";
 
 function jsonResponse(body: unknown, status: number, contentType = "application/json") {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": contentType } });
@@ -120,5 +120,28 @@ describe("refreshSession", () => {
     await expect(refresh).rejects.toBeInstanceOf(ApiError);
     expect(tokenStore.get()).toBe("from-login");
     tokenStore.clear();
+  });
+
+  it("holds the cross-tab Web Lock while refreshing", async () => {
+    const events: string[] = [];
+    const fetchMock = vi.fn().mockImplementation(() => {
+      events.push("fetch");
+      return Promise.resolve(
+        jsonResponse({ accessToken: "t", expiresIn: 900, user: { username: "alex" } }, 200),
+      );
+    });
+    const request = vi.fn(async (name: string, callback: () => Promise<unknown>) => {
+      events.push(`acquire ${name}`);
+      const result = await callback();
+      events.push(`release ${name}`);
+      return result;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("navigator", { locks: { request } });
+
+    await refreshSession();
+
+    expect(request).toHaveBeenCalledOnce();
+    expect(events).toEqual([`acquire ${REFRESH_LOCK}`, "fetch", `release ${REFRESH_LOCK}`]);
   });
 });
