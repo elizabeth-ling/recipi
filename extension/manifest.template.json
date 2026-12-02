@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Recipi — Save recipes",
+  "short_name": "Recipi",
+  "version": "0.1.0",
+  "description": "Save any recipe to your Recipi 'To make' list with one shortcut.",
+  "minimum_chrome_version": "120",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": { "default_title": "Save to Recipi", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "host_permissions": ["__API_ORIGIN__/*"],
+  "commands": {
+    "save-recipe": {
+      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" },
+      "description": "Save this recipe to Recipi"
+    }
+  }
+}
