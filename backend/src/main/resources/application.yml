@@ -8,6 +8,11 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/recipi}
     username: ${DATABASE_USER:recipi}
     password: ${DATABASE_PASSWORD:recipi}
+    hikari:
+      data-source-properties:
+        # PgJDBC copies the server's "Detail: Key (email)=(…)" into exception messages, which
+        # Hibernate and the global handler log. Never log emails (AGENTS.md).
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:
