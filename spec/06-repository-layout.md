@@ -23,7 +23,7 @@ Pin exact versions in M01 and record them in `AGENTS.md` → "Versions". Use the
 | Fonts | Inter, Newsreader via `next/font/google` (no package) |
 | Postgres | `pgvector/pgvector:pg16` |
 | Redis | `redis:7-alpine` |
-| MinIO | `minio/minio` latest + `minio/mc` |
+| MinIO | `pgsty/minio` + `pgsty/mc` (from-source MinIO rebuilds; upstream images are no longer published — ADR 0002) |
 | Testcontainers | latest 1.x |
 | Playwright | latest |
 | k6 | latest (`grafana/k6` image) |

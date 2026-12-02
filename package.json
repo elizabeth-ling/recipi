@@ -1,0 +1,16 @@
+{
+  "name": "recipi",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:deps": "docker compose up -d postgres redis minio minio-init",
+    "dev:api": "cd backend && ./gradlew bootRun --args='--spring.profiles.active=local'",
+    "dev:web": "pnpm --filter web dev",
+    "build:ext": "pnpm --filter extension build",
+    "test:all": "cd backend && ./gradlew spotlessCheck test && cd .. && pnpm -r lint && pnpm -r typecheck && pnpm -r test",
+    "e2e": "pnpm --filter e2e test"
+  }
+}

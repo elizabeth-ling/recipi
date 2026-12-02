@@ -1,0 +1,29 @@
+# deps / builds
+node_modules/
+.pnpm-store/
+dist/
+.next/
+out/
+build/
+.gradle/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+
+# e2e
+e2e/test-results/
+e2e/playwright-report/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# agent loop
+.loop/
+
+# editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
