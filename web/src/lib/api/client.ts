@@ -40,6 +40,9 @@ let refreshInFlight: Promise<AuthResponse> | null = null;
 export function refreshSession(): Promise<AuthResponse> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
+      // A login or logout that finishes while this refresh is in flight owns the
+      // token store; a late refresh result must not overwrite or clear it.
+      const before = tokenStore.get();
       try {
         const session = await apiFetch<AuthResponse>("/api/auth/refresh", {
           method: "POST",
@@ -47,10 +50,10 @@ export function refreshSession(): Promise<AuthResponse> {
           credentials: "include",
           headers: CSRF_HEADERS,
         });
-        tokenStore.set(session.accessToken);
+        if (tokenStore.get() === before) tokenStore.set(session.accessToken);
         return session;
       } catch (error) {
-        tokenStore.clear();
+        if (tokenStore.get() === before) tokenStore.clear();
         throw error;
       }
     })().finally(() => {

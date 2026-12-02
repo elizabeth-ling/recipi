@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { tokenStore } from "@/lib/auth/tokenStore";
+
 import { API_BASE_URL, ApiError, apiFetch, refreshSession } from "./client";
 
 function jsonResponse(body: unknown, status: number, contentType = "application/json") {
@@ -98,5 +100,25 @@ describe("refreshSession", () => {
 
     expect(a).toBe(b);
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+  it("leaves a token set during the refresh alone when the refresh fails late", async () => {
+    let fail: (response: Response) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockReturnValue(
+        new Promise<Response>((resolve) => {
+          fail = resolve;
+        }),
+      ),
+    );
+    tokenStore.clear();
+
+    const refresh = refreshSession();
+    tokenStore.set("from-login");
+    fail(jsonResponse({ status: 401, code: "REFRESH_TOKEN_INVALID" }, 401));
+
+    await expect(refresh).rejects.toBeInstanceOf(ApiError);
+    expect(tokenStore.get()).toBe("from-login");
+    tokenStore.clear();
   });
 });
