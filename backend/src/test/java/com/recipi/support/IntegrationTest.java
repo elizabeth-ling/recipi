@@ -1,8 +1,13 @@
 package com.recipi.support;
 
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -18,6 +23,7 @@ import org.testcontainers.utility.DockerImageName;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@Import({TestClockConfig.class, TestData.class, AuthHelper.class})
 public abstract class IntegrationTest {
 
     public static final String POSTGRES_IMAGE = "pgvector/pgvector:pg16";
@@ -61,8 +67,37 @@ public abstract class IntegrationTest {
 
     @LocalServerPort protected int port;
 
+    @Autowired protected JdbcTemplate jdbc;
+    @Autowired protected StringRedisTemplate redis;
+    @Autowired protected MutableClock clock;
+    @Autowired protected TestData testData;
+    @Autowired protected AuthHelper authHelper;
+
     /** {@link RestClient} pointed at the random server port; never throws on 4xx/5xx. */
     protected RestClient http;
+
+    /** JSON helpers on top of {@link #http}. */
+    protected Api api;
+
+    /** Every test starts with empty tables, an empty Redis, and the clock at the real time. */
+    @BeforeEach
+    void resetState() {
+        List<String> tables =
+                jdbc.queryForList(
+                        "SELECT tablename FROM pg_tables WHERE schemaname = 'public'"
+                                + " AND tablename <> 'flyway_schema_history'",
+                        String.class);
+        if (!tables.isEmpty()) {
+            jdbc.execute("TRUNCATE " + String.join(", ", tables) + " CASCADE");
+        }
+        redis.execute(
+                (org.springframework.data.redis.core.RedisCallback<Void>)
+                        connection -> {
+                            connection.serverCommands().flushAll();
+                            return null;
+                        });
+        clock.reset();
+    }
 
     @BeforeEach
     void setUpHttpClient() {
@@ -71,5 +106,6 @@ public abstract class IntegrationTest {
                         .baseUrl("http://localhost:" + port)
                         .defaultStatusHandler(status -> true, (request, response) -> {})
                         .build();
+        api = new Api(http);
     }
 }

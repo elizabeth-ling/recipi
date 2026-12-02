@@ -8,6 +8,14 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/recipi}
     username: ${DATABASE_USER:recipi}
     password: ${DATABASE_PASSWORD:recipi}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -16,11 +24,15 @@ spring:
       url: ${REDIS_URL:redis://localhost:6379}
   mvc:
     problemdetails:
-      enabled: true
+      # Off: com.recipi.common.GlobalExceptionHandler renders every error (03-api-contract.md).
+      enabled: false
 
 server:
   port: 8080
   shutdown: graceful
+  tomcat:
+    # 08-security.md: request bodies are limited to 64 KB (also enforced by RequestSizeLimitFilter).
+    max-swallow-size: 64KB
 
 management:
   server:
@@ -39,6 +51,16 @@ management:
 
 recipi:
   web-origin: ${WEB_ORIGIN:http://localhost:3000}
+  cookie-secure: ${COOKIE_SECURE:true}
+  jwt:
+    # Base64 of >= 64 random bytes. No default: the API refuses to start without it
+    # (application-local.yml and application-test.yml set development-only values).
+    secret: ${JWT_SECRET:}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+  rate-limit:
+    # Multiplies every rule's limit. 1 in production; raised for local development and E2E.
+    multiplier: 1
   s3:
     endpoint: ${S3_ENDPOINT:http://localhost:9000}
     region: ${S3_REGION:auto}

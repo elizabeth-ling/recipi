@@ -6,3 +6,8 @@ management:
 logging:
   level:
     com.recipi: DEBUG
+recipi:
+  cookie-secure: false
+  jwt:
+    # Test-only key (SHA-512 of a public string).
+    secret: wUbGn1aujzMkt0p8q5DdVHn5UdWdnxkDgI74OOEce07WfsVVJBMqMtQGrMDF8dlUbAK3rDZNbOvl7z81d6zLIQ==

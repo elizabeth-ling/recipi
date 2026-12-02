@@ -104,7 +104,7 @@ CREATE INDEX refresh_tokens_family_id_idx ON refresh_tokens (family_id);
 Notes:
 - `username` is stored lowercase; the API lowercases input before validation. The `CHECK` uses case-sensitive `~` so uppercase can never be stored.
 - `ranking_version` increments every time the user's ranked list changes (insert, move, removal). Ranking sessions use it for optimistic concurrency (see `04-algorithms.md`).
-- Reserved usernames (enforced in code, not SQL): `admin, api, app, auth, explore, extension, feed, help, library, login, logout, me, messages, new, posts, recipes, recipi, root, settings, signup, support, system, u, users, www`.
+- Reserved usernames (enforced in code, not SQL): `admin, api, app, auth, explore, extension, feed, help, library, login, logout, me, messages, new, posts, recipes, recipi, root, search, settings, signup, support, system, u, users, www`. (`search` is reserved because `GET /api/users/search` would shadow a user named `search`; ADR 0003.)
 
 ## V2__media.sql
 

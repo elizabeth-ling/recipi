@@ -2,3 +2,11 @@
 logging:
   level:
     com.recipi: DEBUG
+recipi:
+  cookie-secure: ${COOKIE_SECURE:false}
+  jwt:
+    # Development-only key (SHA-512 of a public string). Production sets JWT_SECRET.
+    secret: ${JWT_SECRET:xtpEyjKuWIeCcOYEzaA2hSZH+nUaIiNFpGKezhMqHN6fYz1ZGlm0DWlWiIc4zPXBWfHoXyhltVJMg52nBz0JtA==}
+  rate-limit:
+    # Local runs and E2E create many users from 127.0.0.1 (ADR 0003). Production keeps 1.
+    multiplier: 100
