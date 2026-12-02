@@ -96,6 +96,34 @@ class AuthFlowIT extends IntegrationTest {
     }
 
     @Test
+    void signupReportsFormatReservedAndPasswordErrorsTogether() {
+        ResponseEntity<JsonNode> response =
+                api.post(
+                        "/api/auth/signup",
+                        Map.of(
+                                "email", "not-an-email",
+                                "username", "admin",
+                                "displayName", "🍅".repeat(51),
+                                "password", "1234567890"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().path("code").asText()).isEqualTo("VALIDATION_FAILED");
+        assertThat(fields(response.getBody()))
+                .containsExactly("email", "displayName", "username", "password");
+        assertThat(userCount()).isZero();
+    }
+
+    @Test
+    void signupWithMissingFieldsIsValidationFailedNotServerError() {
+        ResponseEntity<JsonNode> response = api.post("/api/auth/signup", Map.of());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().path("code").asText()).isEqualTo("VALIDATION_FAILED");
+        assertThat(fields(response.getBody()))
+                .containsExactlyInAnyOrder("email", "username", "displayName", "password");
+    }
+
+    @Test
     void displayNameLengthCountsCharactersNotUtf16Units() {
         ResponseEntity<JsonNode> response =
                 api.post(

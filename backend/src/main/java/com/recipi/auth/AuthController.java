@@ -40,7 +40,8 @@ public class AuthController {
     @PostMapping("/signup")
     @RateLimited(rule = RateLimitRule.SIGNUP)
     public ResponseEntity<AuthResponse> signup(
-            @Valid @RequestBody SignupRequest request, HttpServletRequest http) {
+            // Validated in AuthService, together with the reserved-name and password rules.
+            @RequestBody SignupRequest request, HttpServletRequest http) {
         return respond(HttpStatus.CREATED, auth.signup(request, userAgent(http)));
     }
 

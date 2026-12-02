@@ -40,6 +40,6 @@ public final class ReservedUsernames {
     private ReservedUsernames() {}
 
     public static boolean isReserved(String normalizedUsername) {
-        return RESERVED.contains(normalizedUsername);
+        return normalizedUsername != null && RESERVED.contains(normalizedUsername);
     }
 }

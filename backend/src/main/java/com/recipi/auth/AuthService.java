@@ -14,6 +14,8 @@ import com.recipi.user.ReservedUsernames;
 import com.recipi.user.User;
 import com.recipi.user.UserRepository;
 import com.recipi.user.Usernames;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -23,6 +25,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +60,14 @@ public class AuthService {
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
     private final String dummyHash;
+    private final Validator validator;
+
+    private static final List<String> SIGNUP_FIELDS =
+            List.of("email", "username", "displayName", "password");
+    private static final Comparator<ConstraintViolation<SignupRequest>> SIGNUP_FIELD_ORDER =
+            Comparator.<ConstraintViolation<SignupRequest>>comparingInt(
+                            v -> SIGNUP_FIELDS.indexOf(field(v)))
+                    .thenComparing(ConstraintViolation::getMessage);
 
     public AuthService(
             UserRepository users,
@@ -66,6 +77,7 @@ public class AuthService {
             JwtService jwtService,
             RedisRateLimiter rateLimiter,
             JwtProperties jwtProperties,
+            Validator validator,
             Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
@@ -75,6 +87,7 @@ public class AuthService {
         this.rateLimiter = rateLimiter;
         this.refreshTtl = jwtProperties.refreshTokenTtl();
         this.clock = clock;
+        this.validator = validator;
         // Compared against when the login doesn't exist, so both paths take one BCrypt check.
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
@@ -82,9 +95,16 @@ public class AuthService {
     /** Access token, user, and the raw refresh token for the cookie. */
     public record Session(AuthResponse body, String refreshToken) {}
 
+    /**
+     * Validates here rather than with {@code @Valid} in the controller so field-format errors,
+     * reserved usernames and password-policy errors come back together in one {@code 400}.
+     */
     @Transactional
     public Session signup(SignupRequest request, String userAgent) {
         List<FieldError> errors = new ArrayList<>();
+        validator.validate(request).stream()
+                .sorted(SIGNUP_FIELD_ORDER)
+                .forEach(v -> errors.add(new FieldError(field(v), v.getMessage())));
         if (ReservedUsernames.isReserved(request.username())) {
             errors.add(new FieldError("username", "is reserved"));
         }
@@ -235,6 +255,10 @@ public class AuthService {
         return userAgent.length() <= USER_AGENT_MAX
                 ? userAgent
                 : userAgent.substring(0, USER_AGENT_MAX);
+    }
+
+    private static String field(ConstraintViolation<?> violation) {
+        return violation.getPropertyPath().toString();
     }
 
     private static ApiException refreshInvalid() {
