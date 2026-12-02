@@ -33,7 +33,8 @@ public class JacksonConfig {
         SimpleModule module = new SimpleModule("recipi");
         module.addSerializer(Instant.class, new MillisInstantSerializer());
         module.addDeserializer(String.class, new NfcStringDeserializer());
-        return builder -> builder.modulesToInstall(module);
+        // Consumer form: appends, keeping the modules Boot's own customizer collected.
+        return builder -> builder.modulesToInstall(modules -> modules.add(module));
     }
 
     static final class MillisInstantSerializer extends StdSerializer<Instant> {
