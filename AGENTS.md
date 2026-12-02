@@ -101,26 +101,26 @@ Filled in during M01 with exact pinned versions:
 
 | Tool | Version |
 |---|---|
-| Java | |
-| Spring Boot | |
-| Gradle | |
-| Node.js | |
-| pnpm | |
-| Next.js | |
-| React | |
-| @tanstack/react-query | |
-| Tailwind CSS | |
-| shadcn/ui (CLI) | |
-| radix-ui | |
-| motion | |
-| lucide-react | |
-| sonner | |
+| Java | 21 (Temurin 21 in CI; 21.0.13 locally) |
+| Spring Boot | 3.5.16 |
+| Gradle | 8.14.8 (wrapper) |
+| Node.js | 22.23.5 (`.nvmrc`) |
+| pnpm | 9.15.9 (`packageManager`) |
+| Next.js | 16.4.6 |
+| React | 19.3.1 |
+| @tanstack/react-query | 5.108.4 |
+| Tailwind CSS | 4.3.5 |
+| shadcn/ui (CLI) | 4.23.1 |
+| radix-ui | 1.8.1 |
+| motion | 14.14.0 |
+| lucide-react | 1.85.0 |
+| sonner | 2.0.8 |
 | Postgres image | pgvector/pgvector:pg16 |
-| Redis image | |
-| MinIO image | |
-| Testcontainers | |
-| Playwright | |
-| k6 image | |
+| Redis image | redis:7.4.12-alpine |
+| MinIO image | pgsty/minio:RELEASE.2026-08-04T00-00-00Z, pgsty/mc:RELEASE.2026-11-12T00-00-00Z (ADR 0002) |
+| Testcontainers | 1.21.4 |
+| Playwright | 1.65.2 |
+| k6 image | grafana/k6:2.4.0 |
 
 ## Milestone status
 
